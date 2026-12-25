@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block description %}Портфолио Python-разработчика{% endblock %}">
+    <title>{% block title %}Владимир Привольнов — Python-разработчик{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-900 text-slate-200 antialiased">
+
+    <!-- Навигация -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-end">
+            <div class="flex gap-8">
+                <a href="#about" class="text-slate-300 hover:text-cyan-400 transition">Обо мне</a>
+                <a href="#skills" class="text-slate-300 hover:text-cyan-400 transition">Навыки</a>
+                <a href="#projects" class="text-slate-300 hover:text-cyan-400 transition">Проекты</a>
+                <a href="#contact" class="text-slate-300 hover:text-cyan-400 transition">Контакты</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Контент страницы -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 bg-slate-950 border-t border-slate-800 text-center">
+        <p class="text-slate-500">© 2026 Владимир Привольнов. Сделано на Flask 🐍</p>
+    </footer>
+
+    <!-- Инициализация иконок Lucide -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+        });
+    </script>
+
+    <!-- Скрипт модального окна -->
+    <script>
+    (function() {
+        // Ждём полной загрузки DOM
+        document.addEventListener('DOMContentLoaded', function() {
+            const openBtn = document.getElementById('openEmailModal');
+            const closeBtn = document.getElementById('closeEmailModal');
+            const modal = document.getElementById('emailModal');
+            const form = document.getElementById('emailModalForm');
+            const submitBtn = document.getElementById('modalSubmitBtn');
+            const formMessage = document.getElementById('modalFormMessage');
+
+            if (!openBtn || !modal) {
+                console.error('Элементы модального окна не найдены!');
+                return;
+            }
+
+            // Функция открытия модалки
+            function openModal() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden'; // блокируем скролл
+                lucide.createIcons();
+            }
+
+            // Функция закрытия модалки
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = ''; // разблокируем скролл
+            }
+
+            // Открытие по клику на кнопку
+            openBtn.addEventListener('click', openModal);
+
+            // Закрытие по кнопке X
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeModal);
+            }
+
+            // Закрытие по клику вне окна
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            // Закрытие по Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            // Отправка формы
+            if (form) {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+
+                    // Блокируем кнопку
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<svg class="w-5 h-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Отправка...';
+
+                    try {
+                        const formData = new FormData(form);
+                        const response = await fetch('/send-message', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+
+                        formMessage.classList.remove('hidden');
+
+                        if (data.success) {
+                            formMessage.className = 'p-4 bg-green-500/20 text-green-400 rounded-lg text-center';
+                            formMessage.textContent = '✓ ' + data.message;
+                            form.reset();
+
+                            setTimeout(() => {
+                                closeModal();
+                                formMessage.classList.add('hidden');
+                            }, 2000);
+                        } else {
+                            formMessage.className = 'p-4 bg-red-500/20 text-red-400 rounded-lg text-center';
+                            formMessage.textContent = '✗ ' + (data.error || 'Ошибка отправки');
+                        }
+
+                    } catch (error) {
+                        formMessage.classList.remove('hidden');
+                        formMessage.className = 'p-4 bg-red-500/20 text-red-400 rounded-lg text-center';
+                        formMessage.textContent = '✗ Ошибка при отправке. Попробуйте позже.';
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Отправить';
+                        lucide.createIcons();
+                    }
+                });
+            }
+        });
+    })();
+    </script>
+<!-- Скрипт для сертификатов -->
+<script>
+function viewCertificate(title, image) {
+    const modal = document.getElementById('certificateModal');
+    const modalTitle = document.getElementById('certificateModalTitle');
+    const modalImage = document.getElementById('certificateModalImage');
+
+    modalTitle.textContent = title;
+    modalImage.src = '/static/images/' + image;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    lucide.createIcons();
+}
+
+function closeCertificateModal() {
+    const modal = document.getElementById('certificateModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+
+// Закрытие по Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeCertificateModal();
+    }
+});
+</script>
+<!-- Скрипт модального окна проектов -->
+<script>
+const PROJECTS_DATA = {{ projects | tojson }};
+
+function openProjectModal(index) {
+    const project = PROJECTS_DATA[index];
+    const modal = document.getElementById('projectModal');
+
+    document.getElementById('projectModalTitle').textContent = project.title;
+
+    const iconContainer = document.getElementById('projectModalIcon');
+    iconContainer.innerHTML = `<i data-lucide="${project.icon}" class="w-8 h-8 text-cyan-400"></i>`;
+
+    const statusEl = document.getElementById('projectModalStatus');
+    statusEl.className = `inline-flex items-center gap-1 px-3 py-1 ${project.status_class} rounded-full text-sm`;
+    statusEl.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> ${project.status}`;
+
+    const techEl = document.getElementById('projectModalTech');
+    techEl.innerHTML = project.tech.map(t =>
+        `<span class="px-3 py-1 bg-slate-800 text-slate-300 rounded-lg text-sm">${t}</span>`
+    ).join('');
+
+    document.getElementById('projectModalDescription').textContent = project.description;
+
+    const featuresEl = document.getElementById('projectModalFeatures');
+    featuresEl.innerHTML = project.features.map(f => `
+        <li class="flex items-start gap-3 text-slate-300">
+            <i data-lucide="${f.icon}" class="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5"></i>
+            ${f.text}
+        </li>
+    `).join('');
+
+    const screenshotsEl = document.getElementById('projectModalScreenshots');
+    if (project.screenshots && project.screenshots.length > 0) {
+        screenshotsEl.innerHTML = `
+            <h4 class="text-xl text-cyan-400 font-semibold mb-4">Скриншоты:</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${project.screenshots.map(s => `
+                    <img src="/static/images/projects/${s}" alt="${project.title}"
+                         class="w-full rounded-lg border border-slate-700 hover:border-cyan-500 transition">
+                `).join('')}
+            </div>
+        `;
+    } else {
+        screenshotsEl.innerHTML = '';
+    }
+
+    const buttonsEl = document.getElementById('projectModalButtons');
+    let buttonsHtml = '';
+    if (project.github) {
+        buttonsHtml += `
+            <a href="${project.github}" target="_blank" rel="noopener"
+               class="px-6 py-3 bg-slate-700 hover:bg-cyan-500 text-white rounded-lg transition flex items-center gap-2">
+                <i data-lucide="github" class="w-5 h-5"></i>
+                Посмотреть код на GitHub
+            </a>
+        `;
+    }
+    if (project.demo) {
+        buttonsHtml += `
+            <a href="${project.demo}" target="_blank" rel="noopener"
+               class="px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-white rounded-lg transition flex items-center gap-2">
+                <i data-lucide="external-link" class="w-5 h-5"></i>
+                Попробовать бота
+            </a>
+        `;
+    }
+    buttonsEl.innerHTML = buttonsHtml;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    lucide.createIcons();
+}
+
+function closeProjectModal() {
+    const modal = document.getElementById('projectModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+
+document.getElementById('projectModal').addEventListener('click', function(e) {
+    if (e.target === this) closeProjectModal();
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeProjectModal();
+        if (typeof closeCertificateModal === 'function') closeCertificateModal();
+        if (typeof closeModal === 'function') closeModal();
+    }
+});
+</script>
+</body>
+</html>
