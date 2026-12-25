@@ -81,24 +81,21 @@ PROJECTS = [
         'demo': None,
         'screenshots': [],
     },
-        {
+    {
         'icon': 'flower-2',
         'title': 'Сайт магазина цветов с Telegram-ботом',
         'status': 'В разработке',
         'status_class': 'bg-amber-500/20 text-amber-400',
-        'description': 'Интернет-магазин по продаже цветов с полноценной интеграцией Telegram-бота для приёма и обработки заказов.',
+        'description': 'Интернет-магазин по продаже цветов на Django с интеграцией Telegram-бота для приёма и обработки заказов.',
         'features': [
             {'icon': 'shopping-bag', 'text': 'Каталог товаров с фото и описаниями'},
             {'icon': 'shopping-cart', 'text': 'Корзина и оформление заказа'},
             {'icon': 'send', 'text': 'Приём заказов через Telegram-бота'},
             {'icon': 'bell', 'text': 'Уведомления о статусе заказа'},
-            {'icon': 'settings', 'text': 'Админ-панель для управления товарами'},
+            {'icon': 'settings', 'text': 'Админ-панель Django для управления товарами'},
             {'icon': 'smartphone', 'text': 'Адаптивный дизайн для мобильных'},
         ],
-        'tech': ['Python', 'Flask', 'aiogram', 'SQLite', 'Tailwind CSS'],
-        'github': 'https://github.com/V-Priv/flower-shop',
-        'demo': None,
-        'screenshots': [],
+        'tech': ['Python', 'Django', 'aiogram', 'SQLite', 'Tailwind CSS'],
     },
 ]
 

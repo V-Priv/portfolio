@@ -2,12 +2,17 @@
 
 Сайт-портфолио Владимира Привольнова — Python-разработчика.
 
-## 🚀 Технологии
+## 🚀 Технологии этого сайта
 
-- **Backend**: Python, Flask, Django
-- **Frontend**: HTML, Tailwind CSS, Lucide Icons
-- **Email**: Flask-Mail, SMTP Яндекс
-- **Деплой**: Nginx, Gunicorn
+- **Backend**: Python, Flask, Flask-Mail
+- **Frontend**: HTML, Jinja2, Tailwind CSS, Lucide Icons
+- **Безопасность**: python-dotenv, переменные окружения
+
+## 🛠 Технологии проектов в портфолио
+
+- **Telegram-боты**: Python, aiogram, Telegram Bot API
+- **Магазин цветов**: Python, Django, aiogram, SQLite
+- **Боты-напоминалки**: Python, aiogram, SQLite
 
 ## 📦 Установка
 
